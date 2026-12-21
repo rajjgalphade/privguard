@@ -53,11 +53,15 @@ def _crawl_http_fallback(start_url: str, max_depth: int = 2, max_pages: int = 6)
     visited: set[str] = set()
     queue: list[tuple[str, int]] = [(start_url, 0)]
     extracted_texts: list[str] = []
+    last_error: str | None = None
     headers = {
         "User-Agent": (
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-        )
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+        ),
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Upgrade-Insecure-Requests": "1",
     }
 
     with httpx.Client(follow_redirects=True, timeout=15.0, headers=headers) as client:
@@ -71,8 +75,19 @@ def _crawl_http_fallback(start_url: str, max_depth: int = 2, max_pages: int = 6)
                 resp = client.get(current_url)
                 final_url = str(resp.url)
                 if not is_safe_url(final_url):
+                    last_error = "Redirected URL failed SSRF security validation."
+                    continue
+                if resp.status_code in (401, 403, 429):
+                    last_error = (
+                        f"Target site returned HTTP {resp.status_code} (bot protection or access restriction). "
+                        "Use New Audit -> Paste Policy Text or Upload Document (.pdf/.txt) instead."
+                    )
+                    continue
+                if resp.status_code >= 400:
+                    last_error = f"Target site returned HTTP {resp.status_code}."
                     continue
                 if "text/html" not in resp.headers.get("content-type", "") and "text/plain" not in resp.headers.get("content-type", ""):
+                    last_error = "Target URL did not return readable HTML or plain text."
                     continue
 
                 if "text/plain" in resp.headers.get("content-type", ""):
@@ -90,10 +105,20 @@ def _crawl_http_fallback(start_url: str, max_depth: int = 2, max_pages: int = 6)
                     for clean_url in hrefs:
                         if is_safe_url(clean_url) and clean_url not in visited and calculate_relevance_score(clean_url, "") >= 3:
                             queue.append((clean_url, depth + 1))
-            except Exception:
+            except httpx.TimeoutException:
+                last_error = (
+                    "Target website timed out (likely blocking automated requests with WAF/anti-bot protection). "
+                    "Copy the Privacy Policy text or upload its PDF via New Audit -> Paste Policy Text or Upload Document."
+                )
+                continue
+            except Exception as exc:
+                last_error = f"Could not fetch target URL ({type(exc).__name__})."
                 continue
 
-    return "\n\n".join(extracted_texts)
+    joined = "\n\n".join(extracted_texts)
+    if not joined and last_error and os.getenv("ALLOW_LOCAL_DEV", "false").lower() != "true":
+        raise ValueError(last_error)
+    return joined
 
 
 def crawl_privacy_policies(start_url: str, max_depth: int = 2) -> str:
