@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Awesome Deals & Rewards - Welcome!</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f4f9; color: #333; }
+        .container { max-width: 800px; margin: 50px auto; background: white; padding: 30px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border-radius: 8px; }
+        h1 { color: #d9534f; }
+        .promo-banner { background-color: #ffeb3b; padding: 15px; text-align: center; font-weight: bold; border-radius: 5px; margin-bottom: 20px;}
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold;}
+        input[type="text"], input[type="email"], input[type="tel"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .btn-submit { background-color: #5cb85c; color: white; border: none; padding: 15px 20px; font-size: 16px; cursor: pointer; border-radius: 4px; width: 100%; font-weight: bold;}
+        .btn-submit:hover { background-color: #4cae4c; }
+        .fine-print { font-size: 0.7em; color: #999; margin-top: 20px; border-top: 1px solid #eee; padding-top: 10px;}
+        
+        /* Obtrusive Cookie Banner styling */
+        #cookie-banner { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(0,0,0,0.9); color: white; padding: 20px; box-sizing: border-box; z-index: 1000; display: flex; justify-content: space-between; align-items: center;}
+        #cookie-banner button { background: #5cb85c; border: none; padding: 10px 20px; color: white; font-weight: bold; cursor: pointer; border-radius: 4px;}
+        .hidden-link { color: inherit; text-decoration: none; cursor: default; }
+    </style>
+</head>
+<body>
+
+    <div id="cookie-banner">
+        <p style="margin:0; font-size: 14px;">By using this site, you agree to our use of all cookies for marketing, tracking, and selling your data to third parties. We assume your continued browsing is consent.</p>
+        <button onclick="document.getElementById('cookie-banner').style.display='none'">I Agree</button>
+        <!-- Notice there is no "Reject" or "Manage Cookies" button -->
+    </div>
+
+    <div class="container">
+        <div class="promo-banner">
+            🎉 WIN A FREE SMARTPHONE! Enter your details below to claim your prize! 🎉
+        </div>
+        
+        <h1>Create Your Account</h1>
+        <p>Join our exclusive network to get the best deals.</p>
+
+        <form action="/submit-data" method="POST" id="signupForm">
+            <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" name="fullName" required placeholder="John Doe">
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" required placeholder="john@example.com">
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number (Required for "Security")</label>
+                <input type="tel" id="phone" name="phone" required placeholder="+1 234 567 8900">
+            </div>
+
+            <!-- Pre-ticked consent box (Dark Pattern / GDPR Violation) -->
+            <div class="form-group" style="margin-top: 20px; font-size: 14px;">
+                <input type="checkbox" id="marketingConsent" name="marketingConsent" checked>
+                <label for="marketingConsent" style="display:inline; font-weight: normal;"> Yes, I want to receive daily promotional emails and SMS messages from you and your 500 affiliate partners.</label>
+            </div>
+
+            <!-- Hidden/bundled consent in T&C (DPDPA Violation) -->
+             <div class="form-group" style="margin-top: 10px; font-size: 14px;">
+                <input type="checkbox" id="termsConsent" name="termsConsent" required>
+                <label for="termsConsent" style="display:inline; font-weight: normal;"> I accept the Terms & Conditions and the Privacy Policy (which includes consent to sell my health and financial data). </label>
+            </div>
+
+            <button type="submit" class="btn-submit">CLAIM MY PRIZE & REGISTER</button>
+        </form>
+
+        <div class="fine-print">
+            <h3>Privacy Notice (Sort of)</h3>
+            <p>We collect everything you type. We do not have a Data Protection Officer. We store your data indefinitely in an unsecured database in a non-compliant jurisdiction. If you wish to delete your data, please send a physical letter to a PO Box in Antarctica. By clicking submit, you waive your right to sue us.</p>
+            <p><a href="#" class="hidden-link" style="opacity: 0.1;">Opt-out</a></p>
+        </div>
+    </div>
+
+</body>
+</html>
